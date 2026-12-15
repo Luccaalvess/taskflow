@@ -14,6 +14,30 @@ router.get('/tasks', async (req, res) => {
     res.status(200).json(tasks);
 })
 
+router.get('/tasks/:id', async (req, res) => {
+
+    const id = Number(req.params.id);
+
+    if(!Number.isInteger(id) || id <= 0){
+        return res.status(400).json({message: "ID inválido"})
+    }
+
+    const task =  await prisma.tasks.findUnique({
+        where: {
+            id: id
+        },
+        include: {
+            projeto: true
+        }
+    })
+
+    if(!task){
+        return res.status(404).json({message: "Tarefa não encontrada"})
+    }
+
+    res.status(200).json(task);
+})
+
 router.post('/tasks', async (req, res) => {
     
     
