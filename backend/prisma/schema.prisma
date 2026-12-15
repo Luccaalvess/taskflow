@@ -11,4 +11,20 @@ model projects {
   id        Int    @id @default(autoincrement())
   nome      String @db.VarChar(100)
   descricao String
+  tasks tasks[]
+}
+
+enum Priority {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+model tasks {
+  id        Int    @id @default(autoincrement())
+  titulo    String @db.VarChar(100)
+  descricao String?
+  prioridade Priority
+  projetoId Int
+  projeto   projects @relation(fields: [projetoId], references: [id])
 }
