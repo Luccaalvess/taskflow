@@ -3,6 +3,16 @@ import { prisma } from "../lib/prisma.js";
 
 const router = express.Router();
 
+router.get('/tasks', async (req, res) => {
+
+    const tasks = await prisma.tasks.findMany({
+        include: {
+            projeto: true
+        }
+    });
+
+    res.status(200).json(tasks);
+})
 
 router.post('/tasks', async (req, res) => {
     
