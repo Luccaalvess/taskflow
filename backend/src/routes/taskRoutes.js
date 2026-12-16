@@ -40,7 +40,6 @@ router.get('/tasks/:id', async (req, res) => {
 
 router.post('/tasks', async (req, res) => {
 
-
     if (!req.body.titulo || !req.body.prioridade || !req.body.projetoId) {
         return res.status(400).json({ message: "Os campos título, prioridade e projetoId são obrigatórios" })
     }
@@ -71,11 +70,23 @@ router.post('/tasks', async (req, res) => {
         return res.status(404).json({ message: "Projeto não encontrado" })
     }
 
+    let data = null
+
+    if(req.body.prazo){
+
+        data = new Date(req.body.prazo);
+
+        if(isNaN(data.getTime())){
+            return res.status(400).json({message: "Data inválida"})
+        }
+    }
+    
     const newTask = await prisma.tasks.create({
         data: {
             titulo: req.body.titulo,
             descricao: req.body.descricao,
             prioridade: req.body.prioridade,
+            prazo: data,
             projetoId: projetoId
         }
     })

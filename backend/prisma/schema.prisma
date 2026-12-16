@@ -25,6 +25,7 @@ model tasks {
   titulo    String @db.VarChar(100)
   descricao String?
   prioridade Priority
+  prazo DateTime?
   projetoId Int
   projeto   projects @relation(fields: [projetoId], references: [id])
 }
