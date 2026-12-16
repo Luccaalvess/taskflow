@@ -91,95 +91,134 @@ router.put('/tasks/:id', async (req, res) => {
 
     try {
         const id = Number(req.params.id);
-    
+
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({ message: "ID inválido" });
         }
-    
+
         const task = await prisma.tasks.findUnique({
             where: {
                 id: id
             }
         })
-    
+
         if (!task) {
             return res.status(404).json({ message: "Tarefa não encontrada" })
         }
-    
+
         const dadosAtualizacao = { ...req.body };
-    
+
         const camposPermitidos = ["titulo", "descricao", "prioridade", "projetoId"];
-    
+
         const camposEnviados = Object.keys(req.body);
-    
+
         if (camposEnviados.length === 0) {
             return res.status(400).json({ message: "Envie pelo menos um campo para atualizar" })
         }
-    
+
         const verificaCamposEnviados = camposEnviados.some(campo => !camposPermitidos.includes(campo))
-    
+
         if (verificaCamposEnviados) {
             return res.status(400).json({ message: "Campo inválido" })
         }
-    
+
         const prioridadesValidas = ["BAIXA", "MEDIA", "ALTA"];
-    
+
         // if (req.body.prioridade) {
         if (camposEnviados.includes("prioridade")) {
             const verificaPrioridade = !prioridadesValidas.includes(req.body.prioridade);
-    
+
             if (verificaPrioridade) {
                 return res.status(400).json({ message: "Prioridade inválida" })
             }
         }
-    
+
         // if (req.body.projetoId) {
         if (camposEnviados.includes("projetoId")) {
-    
+
             const projetoId = Number(req.body.projetoId);
-    
+
             dadosAtualizacao.projetoId = projetoId;
-    
+
             if (Number.isInteger(projetoId) && projetoId > 0) {
                 const projeto = await prisma.projects.findUnique({
                     where: {
                         id: projetoId
                     }
                 })
-    
+
                 if (!projeto) {
                     return res.status(404).json({ message: "Projeto não encontrado" })
                 }
-    
+
             } else {
                 return res.status(400).json({ message: "Projeto inválido" })
             }
         }
-    
-    
+
+
         const tarefaAtualizada = await prisma.tasks.update({
             where: {
                 id: id
             },
             data: dadosAtualizacao
         })
-    
-    
+
+
         res.status(200).json({
             message: "Tarefa atualizada",
             tarefaAtualizada: tarefaAtualizada
         })
-        
+
     } catch (error) {
-        
-        if(error.code === "P2025"){
-            return res.status(404).json({message: "Tarefa não encontrado"});
-        } else{
-            return res.status(500).json({message: "Erro interno do servidor"});
+
+        if (error.code === "P2025") {
+            return res.status(404).json({ message: "Tarefa não encontrado" });
+        } else {
+            return res.status(500).json({ message: "Erro interno do servidor" });
         }
     }
 
 });
 
+router.delete('/tasks/:id', async (req, res) => {
+
+    try {
+
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+
+            return res.status(400).json({ message: "ID inválido" })
+        }
+
+        const tarefa = await prisma.tasks.findUnique({
+            where: {
+                id: id
+            }
+        });
+
+        if (!tarefa) {
+            return res.status(404).json({ message: "Tarefa não encontrada" })
+        }
+
+        await prisma.tasks.delete({
+            where: {
+                id: id
+            }
+        })
+
+        res.status(200).json({ message: "Tarefa deletada com sucesso" })
+
+    } catch (error) {
+
+        if (error.code === "P2025") {
+            return res.status(404).json({ message: "Tarefa não encontrada" })
+        } else {
+            return res.status(500).json({ message: "Erro interno do servidor" })
+        }
+    }
+
+});
 
 export { router };
