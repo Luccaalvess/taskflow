@@ -8,6 +8,9 @@ router.get('/tasks', async (req, res) => {
     const tasks = await prisma.tasks.findMany({
         include: {
             projeto: true
+        },
+        orderBy: {
+            id: 'asc'
         }
     });
 
@@ -135,7 +138,7 @@ router.put('/tasks/:id', async (req, res) => {
         const camposEnviados = Object.keys(req.body);
         
         const statusValidos = ["PENDENTE", "EM_ANDAMENTO", "CONCLUIDA"];
-        
+
         if (camposEnviados.length === 0) {
             return res.status(400).json({ message: "Envie pelo menos um campo para atualizar" })
         }
