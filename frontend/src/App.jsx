@@ -34,7 +34,11 @@ function App() {
   const tarefasEmAndamento = tasks.filter(task => {
     return task.status === "EM_ANDAMENTO";
   })
-  
+
+  const tarefasConcluidas = tasks.filter(task => {
+    return task.status === "CONCLUIDA";
+  })
+
 
   return (
     <main>
@@ -69,6 +73,11 @@ function App() {
           <div className='card'>
             <h3>Em andamento</h3>
             <p>{tarefasEmAndamento.length}</p>
+          </div>
+
+          <div className='card'>
+            <h3>Concluídas</h3>
+            <p>{tarefasConcluidas.length}</p>
           </div>
 
         </div>
