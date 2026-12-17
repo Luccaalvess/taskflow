@@ -48,10 +48,20 @@ router.post('/tasks', async (req, res) => {
 
     const prioridadesValidas = ["BAIXA", "MEDIA", "ALTA"];
 
+    const statusValidos = ["PENDENTE", "EM_ANDAMENTO", "CONCLUIDA"];
+
     const verificaPrioridade = !prioridadesValidas.includes(prioridadeEnviada);
 
     if (verificaPrioridade) {
         return res.status(400).json({ message: "Prioridade inválida" })
+    }
+
+    if(req.body.status){
+        const verificaStatus = !statusValidos.includes(req.body.status);
+
+        if(verificaStatus){
+            return res.status(400).json({message: "Status inválido"})
+        }
     }
 
     const projetoId = Number(req.body.projetoId);
@@ -86,6 +96,7 @@ router.post('/tasks', async (req, res) => {
             titulo: req.body.titulo,
             descricao: req.body.descricao,
             prioridade: req.body.prioridade,
+            status: req.body.status ? req.body.status : "PENDENTE",
             prazo: data,
             projetoId: projetoId
         }
@@ -119,9 +130,11 @@ router.put('/tasks/:id', async (req, res) => {
 
         const dadosAtualizacao = { ...req.body };
         
-        const camposPermitidos = ["titulo", "descricao", "prioridade", "prazo", "projetoId"];
+        const camposPermitidos = ["titulo", "descricao", "prioridade", "status", "prazo", "projetoId"];
 
         const camposEnviados = Object.keys(req.body);
+        
+        const statusValidos = ["PENDENTE", "EM_ANDAMENTO", "CONCLUIDA"];
         
         if (camposEnviados.length === 0) {
             return res.status(400).json({ message: "Envie pelo menos um campo para atualizar" })
@@ -131,6 +144,14 @@ router.put('/tasks/:id', async (req, res) => {
 
         if (verificaCamposEnviados) {
             return res.status(400).json({ message: "Campo inválido" })
+        }
+
+
+        if(camposEnviados.includes("status")){
+
+            if(!statusValidos.includes(req.body.status)){
+                return res.status(400).json({message: "Status inválido"})
+            }
         }
 
         if(camposEnviados.includes("prazo") && dadosAtualizacao.prazo != null){

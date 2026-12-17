@@ -20,11 +20,18 @@ enum Priority {
   ALTA
 }
 
+enum TaskStatus {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
 model tasks {
   id        Int    @id @default(autoincrement())
   titulo    String @db.VarChar(100)
   descricao String?
   prioridade Priority
+  status TaskStatus @default(PENDENTE) 
   prazo DateTime?
   projetoId Int
   projeto   projects @relation(fields: [projetoId], references: [id])
