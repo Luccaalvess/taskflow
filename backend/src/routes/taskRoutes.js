@@ -118,11 +118,11 @@ router.put('/tasks/:id', async (req, res) => {
         }
 
         const dadosAtualizacao = { ...req.body };
-
-        const camposPermitidos = ["titulo", "descricao", "prioridade", "projetoId"];
+        
+        const camposPermitidos = ["titulo", "descricao", "prioridade", "prazo", "projetoId"];
 
         const camposEnviados = Object.keys(req.body);
-
+        
         if (camposEnviados.length === 0) {
             return res.status(400).json({ message: "Envie pelo menos um campo para atualizar" })
         }
@@ -131,6 +131,17 @@ router.put('/tasks/:id', async (req, res) => {
 
         if (verificaCamposEnviados) {
             return res.status(400).json({ message: "Campo inválido" })
+        }
+
+        if(camposEnviados.includes("prazo") && dadosAtualizacao.prazo != null){
+
+            const data = new Date(dadosAtualizacao.prazo);
+
+            if(isNaN(data.getTime())){
+                return res.status(400).json({message: "Data inválida"})
+            }
+
+            dadosAtualizacao.prazo = data
         }
 
         const prioridadesValidas = ["BAIXA", "MEDIA", "ALTA"];
@@ -167,14 +178,12 @@ router.put('/tasks/:id', async (req, res) => {
             }
         }
 
-
         const tarefaAtualizada = await prisma.tasks.update({
             where: {
                 id: id
             },
             data: dadosAtualizacao
         })
-
 
         res.status(200).json({
             message: "Tarefa atualizada",
@@ -189,7 +198,6 @@ router.put('/tasks/:id', async (req, res) => {
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     }
-
 });
 
 router.delete('/tasks/:id', async (req, res) => {
