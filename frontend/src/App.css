@@ -152,3 +152,22 @@ section h2 {
   font-size: 13px;
   color: #94a3b8;
 }
+
+.project-item {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.project-item h3 {
+  font-size: 18px;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.project-item p {
+  font-size: 14px;
+  color: #64748b;
+}

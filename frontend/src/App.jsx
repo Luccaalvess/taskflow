@@ -6,6 +6,7 @@ function App() {
 
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [pagina, setPagina] = useState("dashboard");
 
 
   useEffect(() => {
@@ -45,11 +46,11 @@ function App() {
       await api.put(`/tasks/${id}`, {
         status: "CONCLUIDA"
       })
-  
+
       setTasks(tasks.map(task => {
         return task.id === id ? { ...task, status: "CONCLUIDA" } : task;
       }))
-      
+
     } catch (error) {
       console.error("Erro ao concluir tarefa:", error);
     }
@@ -59,74 +60,108 @@ function App() {
     <main>
       <aside>
         <h1>TaskFlow</h1>
-        <p className='active'>Dashboard</p>
-        <p>Projetos</p>
-        <p>Tarefas</p>
+        <p className={pagina === "dashboard" ? "active" : ""}
+          onClick={() => { setPagina("dashboard") }}
+        >
+          Dashboard
+        </p>
+
+        <p className={pagina === "projetos" ? "active" : ""}
+          onClick={() => { setPagina("projetos") }}
+        >
+          Projetos
+        </p>
+
+        <p className={pagina === "tarefas" ? "active" : ""}
+          onClick={() => { setPagina("tarefas") }}
+        >
+          Tarefas
+        </p>
+
       </aside>
       {/* <p>Organize seus projetos e tarefas em um só lugar</p> */}
 
       <section>
-        <h2>Dashboard</h2>
+        {pagina === "dashboard" && (
+          <>
+            <h2>Dashboard</h2>
 
-        <h3>Minhas tarefas</h3>
+            <div className='cards'>
 
-        {tasks.map(task => (
-          <div key={task.id} className='task-item'>
-            <h4>{task.titulo}</h4>
-            <p>Projeto: {task.projeto.nome}</p>
+              <div className='card'>
+                <h3>Projetos</h3>
+                <p>{projects.length}</p>
+              </div>
 
-            <div className='task-badges'>
-              <span className={`task-priority ${task.prioridade.toLowerCase()}`}>
-                {task.prioridade}
-              </span>
+              <div className='card'>
+                <h3>Tarefas</h3>
+                <p>{tasks.length}</p>
+              </div>
 
-              <span className={`task-status ${task.status.toLowerCase()}`}>
-                {task.status}
-              </span>
+              <div className='card'>
+                <h3>Pendentes</h3>
+                <p>{tarefasPendentes.length}</p>
+              </div>
+
+              <div className='card'>
+                <h3>Em andamento</h3>
+                <p>{tarefasEmAndamento.length}</p>
+              </div>
+
+              <div className='card'>
+                <h3>Concluídas</h3>
+                <p>{tarefasConcluidas.length}</p>
+              </div>
+
             </div>
 
-            <p className='task-deadline'>
-              Prazo: {task.prazo ? new Date(task.prazo).toLocaleDateString('pt-BR') : "Sem prazo definido"}
-            </p>
+            <h3>Minhas tarefas</h3>
 
-            {task.status !== "CONCLUIDA" ?
-              <button onClick={() => concluirTarefa(task.id)}>
-                Concluir Tarefa
-              </button>
-              : null
-            }
-          </div>
-        ))}
+            {tasks.map(task => (
+              <div key={task.id} className='task-item'>
+                <h4>{task.titulo}</h4>
+                <p>Projeto: {task.projeto.nome}</p>
 
-        <div className='cards'>
+                <div className='task-badges'>
+                  <span className={`task-priority ${task.prioridade.toLowerCase()}`}>
+                    {task.prioridade}
+                  </span>
 
-          <div className='card'>
-            <h3>Projetos</h3>
-            <p>{projects.length}</p>
-          </div>
+                  <span className={`task-status ${task.status.toLowerCase()}`}>
+                    {task.status}
+                  </span>
+                </div>
 
-          <div className='card'>
-            <h3>Tarefas</h3>
-            <p>{tasks.length}</p>
-          </div>
+                <p className='task-deadline'>
+                  Prazo: {task.prazo ? new Date(task.prazo).toLocaleDateString('pt-BR') : "Sem prazo definido"}
+                </p>
 
-          <div className='card'>
-            <h3>Pendentes</h3>
-            <p>{tarefasPendentes.length}</p>
-          </div>
+                {task.status !== "CONCLUIDA" ?
+                  <button onClick={() => concluirTarefa(task.id)}>
+                    Concluir Tarefa
+                  </button>
+                  : null
+                }
+              </div>
+            ))}
 
-          <div className='card'>
-            <h3>Em andamento</h3>
-            <p>{tarefasEmAndamento.length}</p>
-          </div>
+          </>
+        )}
 
-          <div className='card'>
-            <h3>Concluídas</h3>
-            <p>{tarefasConcluidas.length}</p>
-          </div>
+        {pagina === "projetos" && (
+          <>
+            <h2>Meus projetos</h2>
 
-        </div>
+            {projects.map(project => (
+              <div key={project.id} className='project-item'>
+                <h3>Nome: {project.nome}</h3>
+                <p>Descrição: {project.descricao}</p>
+              </div>
+            ))}
+          </>
+        )}
       </section>
+
     </main>
   )
 }
